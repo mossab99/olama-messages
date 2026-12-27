@@ -196,7 +196,8 @@ class Olama_Messages_Workspace {
             <button type="button" class="omw-shade" data-workspace-close aria-label="<?php esc_attr_e( 'Close navigation', 'olama-messages' ); ?>" hidden></button>
             <aside class="omw-sidebar" id="omw-sidebar"><a class="omw-brand" href="<?php echo esc_url( self::url( 'olama-messages' ) ); ?>"><span class="omw-brand-mark"><span class="dashicons dashicons-email-alt"></span></span><span><strong>olama</strong><small><?php esc_html_e( 'MESSAGES', 'olama-messages' ); ?></small></span></a>
                 <div class="omw-school"><span class="dashicons dashicons-welcome-learn-more"></span><div><strong title="<?php echo esc_attr( $school ); ?>"><?php echo esc_html( $school ); ?></strong><small><?php echo esc_html( $year ?: __( 'School workspace', 'olama-messages' ) ); ?></small></div></div>
-                <nav aria-label="<?php esc_attr_e( 'Olama Messages navigation', 'olama-messages' ); ?>"><?php $i=0; foreach ( $routes as $slug => $route ) : ?>
+                <nav aria-label="<?php esc_attr_e( 'Olama Messages navigation', 'olama-messages' ); ?>"><?php $i=0; foreach ( $routes as $slug => $route ) :
+                    if (class_exists('Olama_Users_Navigation') && !current_user_can(Olama_Users_Navigation::page_cap($slug))) continue; ?>
                     <?php if ( in_array( $i, array(0,3,5), true ) ) : ?><p class="omw-nav-group"><?php echo esc_html( array( 0 => __( 'WORKSPACE', 'olama-messages' ), 3 => __( 'RESOURCES', 'olama-messages' ), 5 => __( 'SYSTEM', 'olama-messages' ) )[$i] ); ?></p><?php endif; ?>
                     <a class="omw-nav-link <?php echo $parent === $slug ? 'is-current' : ''; ?>" href="<?php echo esc_url( self::url( $slug ) ); ?>" <?php echo $parent === $slug ? 'aria-current="page"' : ''; ?>><span class="dashicons dashicons-<?php echo esc_attr( $route[1] ); ?>"></span><?php echo esc_html( self::label( $route[0] ) ); ?></a>
                 <?php $i++; endforeach; ?></nav>
@@ -216,7 +217,9 @@ class Olama_Messages_Workspace {
         );
         if ( ! isset( $groups[$parent] ) ) { return; }
         echo '<nav class="omw-context-nav" aria-label="' . esc_attr__( 'Related pages', 'olama-messages' ) . '">';
-        foreach ( $groups[$parent] as $slug => $label ) { echo '<a class="' . ( $page === $slug ? 'is-current' : '' ) . '" href="' . esc_url( self::url( $slug ) ) . '">' . esc_html( self::label( $label ) ) . '</a>'; }
+        foreach ( $groups[$parent] as $slug => $label ) {
+            if (class_exists('Olama_Users_Navigation') && !current_user_can(Olama_Users_Navigation::page_cap($slug))) continue;
+            echo '<a class="' . ( $page === $slug ? 'is-current' : '' ) . '" href="' . esc_url( self::url( $slug ) ) . '">' . esc_html( self::label( $label ) ) . '</a>'; }
         echo '</nav>';
     }
     public static function end() {

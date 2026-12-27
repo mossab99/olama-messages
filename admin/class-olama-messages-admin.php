@@ -325,7 +325,17 @@ class Olama_Messages_Admin {
 	}
 
 	/** Autosave the editable fields of a draft campaign. */
-	public function ajax_save_campaign_draft() {
+	private function require_workspace($section) {
+        if (!class_exists('Olama_Users_Navigation')) return;
+        if (current_user_can('olama_page_messages_' . $section)) return;
+        if (wp_doing_ajax()) {
+            wp_send_json_error(array('message' => __('Unauthorized', 'olama-messages')), 403);
+        }
+        wp_die(esc_html__('Unauthorized', 'olama-messages'), '', array('response' => 403));
+    }
+
+    public function ajax_save_campaign_draft() {
+        $this->require_workspace('new_campaign');
 		check_ajax_referer( 'olama_msg_ajax', 'security' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'olama-messages' ) ), 403 );
@@ -396,6 +406,7 @@ class Olama_Messages_Admin {
 
 	/** Prepare a wizard campaign and return the authorization-stage URL. */
 	public function ajax_prepare_campaign() {
+        $this->require_workspace('new_campaign');
 		check_ajax_referer( 'olama_msg_ajax', 'security' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'olama-messages' ) ), 403 );
@@ -421,6 +432,7 @@ class Olama_Messages_Admin {
 
 	/** Persist one or a page-sized batch of preview overrides. */
 	public function ajax_save_recipient_override() {
+        $this->require_workspace('new_campaign');
 		check_ajax_referer( 'olama_msg_ajax', 'security' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'olama-messages' ) ), 403 );
@@ -659,6 +671,7 @@ class Olama_Messages_Admin {
 	 * then continue reading the resulting Olama Core records.
 	 */
 	public function handle_sync_phone_book() {
+        $this->require_workspace('phone_book');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), '', array( 'response' => 405 ) );
 		}
@@ -714,6 +727,7 @@ class Olama_Messages_Admin {
 	 * with a second year without duplicate family rows.
 	 */
 	public function handle_export_phone_book() {
+        $this->require_workspace('phone_book');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), '', array( 'response' => 405 ) );
 		}
@@ -776,6 +790,7 @@ class Olama_Messages_Admin {
 
 	/** Download the current-year Active School contacts or student CSV. */
 	public function handle_export_active_school() {
+        $this->require_workspace('phone_book');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), '', array( 'response' => 405 ) );
 		}
@@ -868,6 +883,7 @@ class Olama_Messages_Admin {
 
     /** Read-only, nonce-protected export; stream bounded batches, mask phones. */
     public function handle_export_delivery() {
+        $this->require_workspace('delivery');
         if (!current_user_can('olama_access_messages')) { wp_die(esc_html__('Unauthorized','olama-messages'),'',array('response'=>403)); }
         $id = absint($_GET['campaign_id'] ?? 0);
         check_admin_referer('olama_msg_export_delivery_'.$id);
@@ -901,6 +917,7 @@ class Olama_Messages_Admin {
 
 	/** Return fresh campaign/queue state for the live progress page. */
 	public function ajax_campaign_progress() {
+        $this->require_workspace('campaign_progress');
 		check_ajax_referer( 'olama_msg_ajax', 'nonce' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'olama-messages' ) ), 403 );
@@ -2978,6 +2995,7 @@ class Olama_Messages_Admin {
 
 	/** Handle template save/update POST. */
 	public function handle_save_template() {
+        $this->require_workspace('templates');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3024,6 +3042,7 @@ class Olama_Messages_Admin {
 
 	/** Handle template deletion POST. */
 	public function handle_delete_template() {
+        $this->require_workspace('templates');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3058,6 +3077,7 @@ class Olama_Messages_Admin {
 
 	/** Handle campaign save/update. */
 	public function handle_save_campaign() {
+        $this->require_workspace('new_campaign');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), 405 );
 		}
@@ -3140,6 +3160,7 @@ class Olama_Messages_Admin {
 
 	/** Handle campaign deletion. */
 	public function handle_delete_campaign() {
+        $this->require_workspace('campaigns');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3168,6 +3189,7 @@ class Olama_Messages_Admin {
 
 	/** Archive a completed campaign without deleting its delivery records. */
 	public function handle_archive_campaign() {
+        $this->require_workspace('campaigns');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3188,6 +3210,7 @@ class Olama_Messages_Admin {
 
 	/** Handle campaign preparation. */
 	public function handle_prepare_campaign() {
+        $this->require_workspace('campaigns');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), 405 );
 		}
@@ -3224,6 +3247,7 @@ class Olama_Messages_Admin {
 
 	/** Handle campaign reset to draft. */
 	public function handle_reset_campaign() {
+        $this->require_workspace('campaigns');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), 405 );
 		}
@@ -3259,6 +3283,7 @@ class Olama_Messages_Admin {
 
 	/** Handle campaign cancellation. */
 	public function handle_cancel_campaign() {
+        $this->require_workspace('campaigns');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), 405 );
 		}
@@ -3292,6 +3317,7 @@ class Olama_Messages_Admin {
 
 	/** Handle Start Campaign POST. */
 	public function handle_start_campaign() {
+        $this->require_workspace('campaigns');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), 405 );
 		}
@@ -3321,6 +3347,7 @@ class Olama_Messages_Admin {
 	/** Handle Pause Campaign POST. */
 
     public function handle_review_sms() {
+        $this->require_workspace('delivery');
         if ( ! current_user_can( 'olama_access_messages' ) ) { wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) ); }
         $queue_id = absint( $_POST['queue_id'] ?? 0 );
         check_admin_referer( 'olama_msg_review_' . $queue_id );
@@ -3354,6 +3381,7 @@ class Olama_Messages_Admin {
     }
 
 	public function handle_pause_campaign() {
+        $this->require_workspace('campaigns');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), 405 );
 		}
@@ -3381,6 +3409,7 @@ class Olama_Messages_Admin {
 
 	/** Handle Resume Campaign POST. */
 	public function handle_resume_campaign() {
+        $this->require_workspace('campaigns');
 		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
 			wp_die( esc_html__( 'This action requires POST.', 'olama-messages' ), 405 );
 		}
@@ -3408,6 +3437,7 @@ class Olama_Messages_Admin {
 
 	/** Handle token generation POST. */
 	public function handle_generate_token() {
+        $this->require_workspace('tokens');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3458,6 +3488,7 @@ class Olama_Messages_Admin {
 
 	/** Handle manual token generation POST. */
 	public function handle_generate_manual_token() {
+        $this->require_workspace('tokens');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3499,6 +3530,7 @@ class Olama_Messages_Admin {
 
 	/** Handle token revocation POST. */
 	public function handle_revoke_token() {
+        $this->require_workspace('tokens');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3523,6 +3555,7 @@ class Olama_Messages_Admin {
 
 	/** Handle token delete POST. */
 	public function handle_delete_token() {
+        $this->require_workspace('tokens');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3547,6 +3580,7 @@ class Olama_Messages_Admin {
 
 	/** Clear all payment links by revoking active tokens and short links. */
 	public function handle_clear_all_tokens() {
+        $this->require_workspace('tokens');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3561,6 +3595,7 @@ class Olama_Messages_Admin {
 	}
 
 	public function handle_delete_queue_item() {
+        $this->require_workspace('queue');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3585,6 +3620,7 @@ class Olama_Messages_Admin {
 
 	/** Handle settings save. */
 	public function handle_save_settings() {
+        $this->require_workspace('settings');
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
 		}
@@ -3682,6 +3718,7 @@ class Olama_Messages_Admin {
 
 	/** AJAX: preview report (placeholder). */
 	public function ajax_preview_report() {
+        $this->require_workspace('reports');
 		check_ajax_referer( 'olama_msg_ajax', 'nonce' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_send_json_error( 'Unauthorized', 403 );
@@ -3694,6 +3731,7 @@ class Olama_Messages_Admin {
 
 	/** AJAX: live preview campaign candidates. */
 	public function ajax_preview_campaign() {
+        $this->require_workspace('new_campaign');
 		check_ajax_referer( 'olama_msg_ajax', 'nonce' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_send_json_error( 'Unauthorized', 403 );
@@ -3840,6 +3878,7 @@ class Olama_Messages_Admin {
         if ( $snapshot ) { Olama_Messages_Agent_Page::detail( $snapshot ); }
     }
     public function ajax_agent_workspace() {
+        $this->require_workspace('agents');
         if ( ! current_user_can( 'olama_access_messages' ) ) { wp_send_json_error( array( 'message' => 'Unauthorized' ), 403 ); }
         check_ajax_referer( 'olama_msg_ajax', 'nonce' );
         nocache_headers();
@@ -3856,6 +3895,7 @@ class Olama_Messages_Admin {
 
 	/** Save/Register Agent POST Action. */
 	public function handle_save_agent() {
+        $this->require_workspace('agents');
 		check_admin_referer( 'olama_msg_save_agent' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
@@ -3890,6 +3930,7 @@ class Olama_Messages_Admin {
 
 	/** Revoke Agent POST Action. */
 	public function handle_revoke_agent() {
+        $this->require_workspace('agents');
 		$agent_id = isset( $_GET['agent_id'] ) ? absint( $_GET['agent_id'] ) : 0;
 		check_admin_referer( 'olama_msg_revoke_agent_' . $agent_id );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
@@ -3909,6 +3950,7 @@ class Olama_Messages_Admin {
 
 	/** Permanently delete an agent registration while retaining historical records. */
 	public function handle_delete_agent() {
+        $this->require_workspace('agents');
 		$agent_id = isset( $_GET['agent_id'] ) ? absint( $_GET['agent_id'] ) : 0;
 		check_admin_referer( 'olama_msg_delete_agent_' . $agent_id );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
@@ -4129,6 +4171,7 @@ class Olama_Messages_Admin {
 
 	/** Save/Queue Direct Message. */
 	public function handle_send_direct() {
+        $this->require_workspace('direct');
 		check_admin_referer( 'olama_msg_send_direct' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_die( esc_html__( 'Unauthorized', 'olama-messages' ) );
@@ -4187,6 +4230,7 @@ class Olama_Messages_Admin {
 
 	/** AJAX Action: Render Template for Direct Message. */
 	public function ajax_render_direct_template() {
+        $this->require_workspace('direct');
 		check_ajax_referer( 'olama_msg_ajax', 'security' );
 		if ( ! current_user_can( 'olama_access_messages' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Unauthorized', 'olama-messages' ) ) );

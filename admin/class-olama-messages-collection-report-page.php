@@ -25,7 +25,8 @@ class Olama_Messages_Collection_Report_Page {
     }
 
     public static function tabs( $active ) {
-        echo '<nav class="nav-tab-wrapper omcr-tabs" aria-label="التقارير"><a class="nav-tab ' . ( $active === 'sections' ? 'nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=olama-messages-reports' ) ) . '">تقرير طلاب الشعب</a>';
+        echo '<nav class="nav-tab-wrapper omcr-tabs" aria-label="التقارير">';
+        if (!class_exists('Olama_Users_Navigation') || current_user_can('olama_page_messages_reports_tab_sections')) echo '<a class="nav-tab ' . ( $active === 'sections' ? 'nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=olama-messages-reports' ) ) . '">تقرير طلاب الشعب</a>';
         if ( Olama_Messages_Collection_Report::can_view() ) {
             echo '<a class="nav-tab ' . ( $active === 'collection' ? 'nav-tab-active' : '' ) . '" href="' . esc_url( self::url() ) . '">التحصيل ومراجعة إيقاف المواصلات</a>';
         }

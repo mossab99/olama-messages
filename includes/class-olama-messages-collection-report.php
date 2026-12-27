@@ -7,7 +7,7 @@ class Olama_Messages_Collection_Report {
     const OPTION = 'olama_msg_collection_policy';
 
     public static function can_view() {
-        return current_user_can( 'olama_access_messages' ) && ( current_user_can( 'manage_options' ) || current_user_can( 'olama_manage_financial_accounts' ) );
+        return (!class_exists('Olama_Users_Navigation') || current_user_can('olama_page_messages_reports_tab_collection')) && current_user_can( 'olama_access_messages' ) && ( current_user_can( 'manage_options' ) || current_user_can( 'olama_manage_financial_accounts' ) );
     }
 
     public static function defaults() {
