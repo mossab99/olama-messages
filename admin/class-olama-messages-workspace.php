@@ -2,7 +2,7 @@
 /** Shared, capability-scoped admin shell. Existing page callbacks retain their actions. */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 class Olama_Messages_Workspace {
-    public static function text( $english, $arabic ) { return is_rtl() ? $arabic : translate( $english, 'olama-messages' ); }
+    public static function text( $english, $arabic ) { return (function_exists('olama_erp_rtl') ? olama_erp_rtl() : is_rtl()) ? $arabic : translate( $english, 'olama-messages' ); }
     public static function arabic_labels() {
         $arabic = array( 'Overview'=>'نظرة عامة', 'Campaigns'=>'الحملات', 'Audience'=>'شرائح الجمهور', 'Message library'=>'قوالب الرسائل', 'Delivery'=>'مركز التسليم', 'Settings'=>'إعدادات الإرسال', 'Create campaign'=>'إنشاء حملة جديدة', 'Campaign delivery'=>'متابعة الحملة', 'Quick Send'=>'إرسال سريع', 'Reports'=>'التقارير', 'Parent report links'=>'روابط تقارير أولياء الأمور', 'Sending agents'=>'وكلاء الإرسال', 'Contacts'=>'جهات الاتصال', 'Delivery activity'=>'نشاط الإرسال' );
         $arabic += array(
@@ -156,7 +156,7 @@ class Olama_Messages_Workspace {
         $arabic = self::arabic_labels();
         return self::text( $label, $arabic[$label] ?? $label );
     }
-    public static function translate_label($translation, $text, $domain) { return $domain === 'olama-messages' && is_rtl() ? self::label($text) : $translation; }
+    public static function translate_label($translation, $text, $domain) { return $domain === 'olama-messages' && (function_exists('olama_erp_rtl') ? olama_erp_rtl() : is_rtl()) ? self::label($text) : $translation; }
     public static function routes() {
         return array(
             'olama-messages' => array( 'Overview','dashboard' ),

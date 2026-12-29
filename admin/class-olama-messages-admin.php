@@ -278,7 +278,7 @@ class Olama_Messages_Admin {
 		wp_localize_script( 'olama-messages-admin', 'olamaMsgAdmin', array(
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 			'nonce'   => wp_create_nonce( 'olama_msg_ajax' ),
-            'i18n' => is_rtl() ? Olama_Messages_Workspace::arabic_labels() : array(),
+            'i18n' => (function_exists('olama_erp_rtl') ? olama_erp_rtl() : is_rtl()) ? Olama_Messages_Workspace::arabic_labels() : array(),
 		) );
 
 		wp_enqueue_script(
